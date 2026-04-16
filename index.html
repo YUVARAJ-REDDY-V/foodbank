@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodBridge — Community Food Bank Network</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#2D6A4F;--green-l:#52B788;--green-xl:#D8F3DC;--green-dk:#1B4332;
+  --amber:#E76F51;--amber-l:#F4A261;--amber-xl:#FFF3EE;
+  --red:#C1121F;--red-xl:#FFE5E9;
+  --blue:#023E8A;--blue-l:#0096C7;--blue-xl:#E0F2FE;
+  --teal:#006D77;--teal-xl:#E0F5F5;
+  --bg:#F4F7F4;--bg2:#fff;--sidebar:#1B4332;
+  --text:#1a2e22;--muted:#5C7A6A;--light:#A8C5B0;
+  --border:#DDE8E0;--radius:12px;
+  --shadow:0 2px 10px rgba(27,67,50,0.07);--shadow-lg:0 8px 28px rgba(27,67,50,0.13);
+}
+html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text)}
+
+/* ── LAYOUT ── */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:238px;min-width:238px;background:var(--sidebar);display:flex;flex-direction:column;overflow:hidden}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+
+/* ── SIDEBAR ── */
+.sb-top{padding:22px 18px 14px;border-bottom:1px solid rgba(255,255,255,0.07)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.brand-icon{width:36px;height:36px;background:var(--green-l);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-icon svg{width:20px;height:20px;fill:#1B4332}
+.brand-name{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:#fff}
+.brand-tag{font-size:10px;color:rgba(255,255,255,0.38);letter-spacing:.6px;text-transform:uppercase;margin-top:1px}
+.role-wrap{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.07)}
+.role-lbl{font-size:10px;color:rgba(255,255,255,0.38);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px}
+.role-sel{width:100%;padding:7px 10px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.11);border-radius:7px;color:#fff;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;appearance:none}
+.role-sel option{background:#1B4332}
+.sb-nav{flex:1;overflow-y:auto;padding:8px 0;scrollbar-width:none}
+.sb-nav::-webkit-scrollbar{display:none}
+.nav-sec{padding:12px 18px 3px;font-size:10px;color:rgba(255,255,255,0.28);text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:13px;cursor:pointer;color:rgba(255,255,255,0.56);border-left:2px solid transparent;transition:all .18s}
+.nav-item:hover{color:rgba(255,255,255,.88);background:rgba(255,255,255,.05)}
+.nav-item.active{color:#fff;background:rgba(82,183,136,.17);border-left-color:var(--green-l)}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:.75}
+.nav-item.active svg{opacity:1}
+.nav-badge{background:var(--red);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:auto;font-weight:600}
+.sb-footer{padding:12px 18px;border-top:1px solid rgba(255,255,255,0.07);z-index:1}
+.sb-user{display:flex;align-items:center;gap:9px}
+.sb-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.sb-uname{font-size:12px;color:#fff;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-urole{font-size:11px;color:rgba(255,255,255,.36)}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:13px 26px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.tb-info{flex:1}
+.tb-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:600}
+.tb-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.tb-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{width:37px;height:37px;border:1px solid var(--border);border-radius:9px;background:var(--bg2);cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;transition:all .15s;color:var(--muted)}
+.icon-btn:hover{background:var(--bg);border-color:var(--green-l);color:var(--green)}
+.icon-btn svg{width:15px;height:15px}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid var(--bg2)}
+.srch{display:flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:7px 11px;width:200px}
+.srch input{background:none;border:none;outline:none;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;width:100%}
+.srch svg{width:13px;height:13px;color:var(--muted);flex-shrink:0}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;padding:22px 26px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:600}
+.card-sub{font-size:12px;color:var(--muted);margin-top:1px}
+
+/* ── STATS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .18s,box-shadow .18s}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat.g::before{background:linear-gradient(90deg,var(--green),var(--green-l))}
+.stat.r::before{background:linear-gradient(90deg,var(--red),#FF4D6D)}
+.stat.b::before{background:linear-gradient(90deg,var(--blue),var(--blue-l))}
+.stat.a::before{background:linear-gradient(90deg,var(--amber),var(--amber-l))}
+.stat-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.stat-ico svg{width:18px;height:18px}
+.stat-num{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;line-height:1;margin-bottom:3px}
+.stat-lbl{font-size:12px;color:var(--muted);font-weight:500}
+.stat-delta{font-size:11px;margin-top:5px}
+.up{color:var(--green)}.dn{color:var(--red)}
+
+/* ── GRID LAYOUTS ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:20px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;margin-bottom:20px}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.45px;padding:10px 15px;border-bottom:1px solid var(--border);text-align:left;background:var(--bg);white-space:nowrap}
+tbody td{font-size:13px;padding:11px 15px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#F2FAF5}
+
+/* ── TAGS ── */
+.tag{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.tag::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+.tg{background:var(--green-xl);color:var(--green-dk)}
+.ta{background:var(--amber-xl);color:#7A3010}
+.tr{background:var(--red-xl);color:var(--red)}
+.tb{background:var(--blue-xl);color:var(--blue)}
+.tt{background:var(--teal-xl);color:var(--teal)}
+.tgr{background:#F0F0F0;color:#444}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.btn:hover{background:var(--bg);border-color:var(--green-l)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn svg{width:13px;height:13px}
+.btn-primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn-primary:hover{background:var(--green-dk);border-color:var(--green-dk)}
+.btn-danger{background:var(--red-xl);border-color:var(--red);color:var(--red)}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-lg{padding:11px 20px;font-size:14px}
+.btn-full{width:100%;justify-content:center}
+
+/* ── PROGRESS ── */
+.prog{background:var(--border);border-radius:4px;height:7px;overflow:hidden}
+.prog-f{height:100%;border-radius:4px;transition:width .5s ease}
+
+/* ── ALERT BANNERS ── */
+.alert{border-radius:var(--radius);padding:13px 16px;margin-bottom:18px;display:flex;align-items:flex-start;gap:11px;border:1px solid}
+.alert svg{width:17px;height:17px;flex-shrink:0;margin-top:1px}
+.alert-d{background:var(--red-xl);border-color:#FFCDD4}.alert-d svg{color:var(--red)}
+.alert-w{background:var(--amber-xl);border-color:#FFD8C8}.alert-w svg{color:var(--amber)}
+.alert-s{background:var(--green-xl);border-color:#B7DFCC}.alert-s svg{color:var(--green)}
+
+/* ── FORMS ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:18px}
+.form-full{grid-column:1/-1}
+.fg label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;transition:border-color .15s;outline:none}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--green-l);box-shadow:0 0 0 3px rgba(82,183,136,.1)}
+.fg textarea{resize:vertical;min-height:72px;line-height:1.5}
+.form-actions{padding:13px 18px;border-top:1px solid var(--border);display:flex;gap:9px;justify-content:flex-end;background:var(--bg)}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(15,30,22,.5);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;transition:opacity .2s;pointer-events:none}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border-radius:16px;width:500px;max-width:96vw;max-height:88vh;overflow-y:auto;box-shadow:0 20px 55px rgba(0,0,0,.18);transform:translateY(18px) scale(.97);transition:transform .22s ease,opacity .22s;opacity:0}
+.overlay.open .modal{transform:none;opacity:1}
+.modal-head{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:2}
+.modal-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:600}
+.modal-close{width:28px;height:28px;border:1px solid var(--border);border-radius:6px;background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:17px;line-height:1;transition:all .15s;font-family:sans-serif}
+.modal-close:hover{background:var(--red-xl);border-color:var(--red);color:var(--red)}
+
+/* ── TOAST ── */
+.toast-box{position:fixed;top:16px;right:16px;z-index:2000;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.toast{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:11px 14px;min-width:270px;max-width:330px;box-shadow:var(--shadow-lg);display:flex;align-items:flex-start;gap:9px;pointer-events:all;transform:translateX(120%);transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+.toast.show{transform:translateX(0)}
+.toast.hide{transform:translateX(120%);opacity:0;transition:transform .22s,opacity .22s}
+.t-ico{width:27px;height:27px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.t-ico svg{width:13px;height:13px}
+.toast.ts .t-ico{background:var(--green-xl);color:var(--green)}
+.toast.te .t-ico{background:var(--red-xl);color:var(--red)}
+.toast.tw .t-ico{background:var(--amber-xl);color:var(--amber)}
+.t-title{font-size:13px;font-weight:600;margin-bottom:1px}
+.t-body{font-size:12px;color:var(--muted);line-height:1.4}
+
+/* ── LOGIN PAGE ── */
+.login-page{min-height:100vh;display:flex;overflow:hidden}
+.login-left{width:42%;background:var(--green-dk);display:flex;flex-direction:column;justify-content:center;padding:56px;position:relative;overflow:hidden}
+.login-left::before{content:'';position:absolute;width:380px;height:380px;border-radius:50%;background:rgba(82,183,136,.1);top:-90px;right:-90px}
+.login-left::after{content:'';position:absolute;width:280px;height:280px;border-radius:50%;background:rgba(82,183,136,.07);bottom:-70px;left:-55px}
+.login-right{flex:1;display:flex;align-items:center;justify-content:center;padding:40px;background:var(--bg)}
+.login-box{width:100%;max-width:410px}
+.l-stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:13px 16px;margin-bottom:9px}
+.l-stat-num{font-family:'Playfair Display',serif;font-size:25px;font-weight:700;color:#fff}
+.l-stat-lbl{font-size:12px;color:rgba(255,255,255,.45);margin-top:1px}
+.l-tabs{display:flex;gap:3px;background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:3px;margin-bottom:22px}
+.l-tab{flex:1;padding:8px;text-align:center;font-size:13px;font-weight:500;cursor:pointer;border-radius:9px;color:var(--muted);transition:all .15s}
+.l-tab.active{background:var(--green);color:#fff}
+.l-form .fg{margin-bottom:13px}
+.l-form .fg label{font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.l-form .fg input,.l-form .fg select{width:100%;padding:10px 13px;border:1px solid var(--border);border-radius:10px;background:var(--bg2);font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;transition:border-color .15s}
+.l-form .fg input:focus,.l-form .fg select:focus{border-color:var(--green-l);box-shadow:0 0 0 3px rgba(82,183,136,.1)}
+.l-btn{width:100%;padding:12px;background:var(--green);border:none;border-radius:10px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:'Playfair Display',serif;transition:background .15s;margin-top:4px}
+.l-btn:hover{background:var(--green-dk)}
+.quick-logins{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}
+
+/* ── ITEM CARDS ── */
+.item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px;padding:16px}
+.item-card{border:1px solid var(--border);border-radius:var(--radius);padding:15px;cursor:pointer;transition:all .18s;background:var(--bg2);position:relative}
+.item-card:hover{border-color:var(--green-l);box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.item-card.urgent{border-color:#FFCDD4;background:#FFF8F9}
+.item-emoji{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:25px;margin-bottom:11px;background:var(--bg)}
+.item-name{font-size:13px;font-weight:600;margin-bottom:5px;line-height:1.3}
+.item-meta{font-size:12px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:4px}
+.item-meta svg{width:10px;height:10px;flex-shrink:0}
+.urgent-pill{position:absolute;top:11px;right:11px;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;text-transform:uppercase;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
+
+/* ── DONOR ROW ── */
+.donor-row{display:flex;align-items:flex-start;gap:13px;padding:13px 17px;border-bottom:1px solid var(--border);transition:background .12s}
+.donor-row:last-child{border-bottom:none}
+.donor-row:hover{background:#F8FBF9}
+.d-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+
+/* ── BANK CARD ── */
+.bank-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:all .18s}
+.bank-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.bank-head{padding:14px 17px;border-bottom:1px solid var(--border);background:linear-gradient(130deg,var(--bg),var(--green-xl))}
+.bank-body{padding:13px 17px}
+
+/* ── MAP ── */
+.map-vis{background:linear-gradient(145deg,#E8F5EE,#D4EBDB);border-radius:var(--radius);height:210px;position:relative;overflow:hidden;border:1px solid var(--border);margin:11px 17px 15px}
+.map-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(45,106,79,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(45,106,79,.055) 1px,transparent 1px);background-size:38px 38px}
+.map-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:var(--muted);font-size:12px;pointer-events:none}
+.map-center svg{width:26px;height:26px;margin:0 auto 5px;display:block;color:var(--green)}
+.pin{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer;transform:translate(-50%,-100%);z-index:2;transition:transform .18s}
+.pin:hover{transform:translate(-50%,-100%) scale(1.15)}
+.pin-dot{width:13px;height:13px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.22)}
+.pin-lbl{font-size:10px;font-weight:600;background:#fff;border:.5px solid var(--border);padding:2px 6px;border-radius:4px;margin-top:3px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+/* ── CHART BARS ── */
+.chart-bars{display:flex;align-items:flex-end;gap:8px;height:115px;padding:0 4px}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}
+.bar-fill{width:100%;border-radius:4px 4px 0 0;min-height:4px;transition:height .45s ease}
+.bar-lbl{font-size:10px;color:var(--muted);font-weight:500;text-align:center}
+.bar-val{font-size:10px;font-weight:600}
+
+/* ── FILTER CHIPS ── */
+.filter-bar{display:flex;gap:7px;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.chip{padding:5px 13px;border:1px solid var(--border);border-radius:20px;font-size:12px;cursor:pointer;background:var(--bg2);color:var(--muted);font-weight:500;transition:all .15s}
+.chip:hover{border-color:var(--green-l);color:var(--green)}
+.chip.active{background:var(--green);border-color:var(--green);color:#fff}
+
+/* ── MISC ── */
+.pickup-card{padding:15px 17px;border-bottom:1px solid var(--border);transition:background .12s}
+.pickup-card:hover{background:#F8FBF9}
+.pickup-card:last-child{border-bottom:none}
+.empty{text-align:center;padding:44px;color:var(--muted)}
+.empty svg{width:42px;height:42px;margin:0 auto 11px;display:block;opacity:.28}
+.empty p{font-size:13px}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{display:flex;align-items:center;justify-content:center;padding:50px;color:var(--muted);gap:10px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.fade-in{animation:fadeIn .22s ease forwards}
+@media(max-width:900px){.stats-grid{grid-template-columns:1fr 1fr}.two-col,.three-col{grid-template-columns:1fr}.login-left{display:none}}
+@media(max-width:600px){.sidebar{display:none}.stats-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast-box" id="toasts"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  CONFIG & STATE
+// ═══════════════════════════════════════════════════
+const API = "";   // same origin — backend serves this file
+let TOKEN = localStorage.getItem("fb_token") || null;
+let USER  = JSON.parse(localStorage.getItem("fb_user") || "null");
+let PAGE  = "dashboard";
+let FILTER = "all";
+let DONATIONS_CACHE = [];
+
+// ── API FETCH WRAPPER ──
+async function api(method, path, body = null) {
+  const opts = {
+    method,
+    headers: { "Content-Type": "application/json", ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}) }
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
+  return json;
+}
+
+// ═══════════════════════════════════════════════════
+//  ICONS (inline SVG strings)
+// ═══════════════════════════════════════════════════
+const IC = {
+  grid:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`,
+  bell:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>`,
+  box:      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
+  heart:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>`,
+  map:      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>`,
+  users:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>`,
+  truck:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
+  bar:      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+  plus:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  list:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>`,
+  search:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  logout:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+  check:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`,
+  warn:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  pin:      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+  clock:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  mail:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
+  edit:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  trash:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6M9 6V4h6v2"/></svg>`,
+  phone:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.5a2 2 0 012-2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>`,
+  star:     `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+};
+
+// ═══════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════
+const today = new Date(); today.setHours(0,0,0,0);
+function daysLeft(s){ const d=new Date(s); d.setHours(0,0,0,0); return Math.ceil((d-today)/(864e5)); }
+function expiryTag(s){
+  const d=daysLeft(s);
+  if(d<0)  return `<span class="tag tr">Expired</span>`;
+  if(d===0) return `<span class="tag tr">Today!</span>`;
+  if(d<=2)  return `<span class="tag tr">${d}d left</span>`;
+  if(d<=7)  return `<span class="tag ta">${d}d left</span>`;
+  return `<span class="tag tg">${d}d left</span>`;
+}
+function statusTag(s){
+  return {available:`<span class="tag tt">Available</span>`,reserved:`<span class="tag ta">Reserved</span>`,picked_up:`<span class="tag tg">Picked Up</span>`,expired:`<span class="tag tr">Expired</span>`}[s]||s;
+}
+const AV_COLORS=['#2D6A4F','#023E8A','#C1121F','#B5838D','#006D77','#E76F51','#4A4E69','#457B9D'];
+function avColor(s){ return AV_COLORS[(s||"").charCodeAt(0)%AV_COLORS.length]; }
+function inits(n){ return (n||"?").split(" ").map(w=>w[0]).join("").substring(0,2).toUpperCase(); }
+function fmtDate(s){ return s ? new Date(s).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}) : "—"; }
+
+// ═══════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════
+function toast(title, body="", type="s"){
+  const icons={s:IC.check,e:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,w:IC.warn};
+  const t=document.createElement("div");
+  t.className=`toast t${type}`;
+  t.innerHTML=`<div class="t-ico">${icons[type]||icons.s}</div><div><div class="t-title">${title}</div><div class="t-body">${body}</div></div>`;
+  document.getElementById("toasts").appendChild(t);
+  requestAnimationFrame(()=>t.classList.add("show"));
+  setTimeout(()=>{t.classList.add("hide");setTimeout(()=>t.remove(),300);},4200);
+}
+
+// ═══════════════════════════════════════════════════
+//  MODAL
+// ═══════════════════════════════════════════════════
+let _modal=null;
+function openModal(html){
+  closeModal();
+  const ov=document.createElement("div");
+  ov.className="overlay"; ov.id="mainOv";
+  ov.innerHTML=`<div class="modal">${html}</div>`;
+  ov.addEventListener("click",e=>{ if(e.target===ov) closeModal(); });
+  document.body.appendChild(ov);
+  requestAnimationFrame(()=>ov.classList.add("open"));
+  _modal=ov;
+}
+function closeModal(){ if(_modal){_modal.classList.remove("open");setTimeout(()=>_modal?.remove(),240);_modal=null;} }
+
+// ═══════════════════════════════════════════════════
+//  RENDER ROOT
+// ═══════════════════════════════════════════════════
+async function render(){
+  if(!TOKEN || !USER){ renderLogin(); return; }
+  try {
+    USER = await api("GET","/api/auth/me");
+    localStorage.setItem("fb_user", JSON.stringify(USER));
+  } catch(e){ doLogout(); return; }
+  renderApp();
+  navTo(PAGE);
+}
+
+// ═══════════════════════════════════════════════════
+//  LOGIN PAGE
+// ═══════════════════════════════════════════════════
+let loginTab="login";
+function renderLogin(){
+  document.getElementById("root").innerHTML=`
+  <div class="login-page">
+    <div class="login-left">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div style="width:44px;height:44px;background:var(--green-l);border-radius:12px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" fill="#1B4332" width="26" height="26"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg></div>
+        <div style="font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:#fff">FoodBridge</div>
+      </div>
+      <p style="font-size:13px;color:rgba(255,255,255,.45);margin-bottom:36px;max-width:300px;line-height:1.6">Connecting surplus food to communities that need it most across Bengaluru.</p>
+      <div class="l-stat"><div class="l-stat-num">2,847+</div><div class="l-stat-lbl">Meals redistributed this month</div></div>
+      <div class="l-stat"><div class="l-stat-num">97%</div><div class="l-stat-lbl">Food recovery rate — near-zero waste</div></div>
+      <div class="l-stat"><div class="l-stat-num">5 Banks</div><div class="l-stat-lbl">Across Bengaluru, 5 NGO partners</div></div>
+    </div>
+    <div class="login-right">
+      <div class="login-box">
+        <div style="margin-bottom:26px"><div style="font-family:'Playfair Display',serif;font-size:27px;font-weight:700;margin-bottom:5px">Welcome back</div><div style="font-size:13px;color:var(--muted)">Sign in or create your FoodBridge account</div></div>
+        <div class="l-tabs">
+          <div class="l-tab ${loginTab==="login"?"active":""}" onclick="setLoginTab('login')">Sign In</div>
+          <div class="l-tab ${loginTab==="register"?"active":""}" onclick="setLoginTab('register')">Register</div>
+        </div>
+        ${loginTab==="login" ? renderLoginForm() : renderRegForm()}
+      </div>
+    </div>
+  </div>`;
+}
+function setLoginTab(t){ loginTab=t; renderLogin(); }
+
+function renderLoginForm(){
+  return `<div class="l-form">
+    <div class="fg"><label>Email</label><input id="l-email" type="email" placeholder="you@example.com" value="admin@foodbridge.org"></div>
+    <div class="fg"><label>Password</label><input id="l-pass" type="password" placeholder="••••••••" value="Admin@123"></div>
+    <div style="margin-bottom:14px">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:7px;font-weight:500">Quick access — click to fill:</div>
+      <div class="quick-logins">
+        <button class="btn btn-sm" onclick="qFill('admin@foodbridge.org','Admin@123')">Admin</button>
+        <button class="btn btn-sm" onclick="qFill('divya@foodbridge.org','Staff@123')">Staff</button>
+        <button class="btn btn-sm" onclick="qFill('freshmart@store.com','Donor@123')">Donor</button>
+        <button class="btn btn-sm" onclick="qFill('nisha@robinhoodarmy.com','Ngo@123')">NGO Receiver</button>
+        <button class="btn btn-sm" onclick="qFill('ramesh@bigbasket.com','Donor@123')">Big Basket</button>
+      </div>
+    </div>
+    <button class="l-btn" onclick="doLogin()">Sign In →</button>
+    <div style="text-align:center;margin-top:13px;font-size:13px;color:var(--muted)">Don't have an account? <a style="color:var(--green);cursor:pointer;font-weight:600" onclick="setLoginTab('register')">Register</a></div>
+  </div>`;
+}
+function renderRegForm(){
+  return `<div class="l-form">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="fg form-full" style="grid-column:1/-1"><label>Full Name / Organisation *</label><input id="r-name" type="text" placeholder="e.g. Green Bowl Café"></div>
+      <div class="fg"><label>Role *</label>
+        <select id="r-role">
+          <option value="donor">Donor (Individual / Business)</option>
+          <option value="receiver">Receiver (NGO)</option>
+        </select>
+      </div>
+      <div class="fg"><label>Organisation</label><input id="r-org" type="text" placeholder="Company or NGO name"></div>
+      <div class="fg" style="grid-column:1/-1"><label>Email *</label><input id="r-email" type="email" placeholder="you@example.com"></div>
+      <div class="fg"><label>Password *</label><input id="r-pass" type="password" placeholder="Min 6 characters"></div>
+      <div class="fg"><label>Phone</label><input id="r-phone" type="text" placeholder="+91 XXXXX XXXXX"></div>
+      <div class="fg" style="grid-column:1/-1"><label>Area / City</label><input id="r-area" type="text" placeholder="e.g. Koramangala, Bengaluru"></div>
+    </div>
+    <button class="l-btn" style="margin-top:14px" onclick="doRegister()">Create Account →</button>
+    <div style="text-align:center;margin-top:13px;font-size:13px;color:var(--muted)">Already registered? <a style="color:var(--green);cursor:pointer;font-weight:600" onclick="setLoginTab('login')">Sign in</a></div>
+  </div>`;
+}
+function qFill(e,p){ document.getElementById("l-email").value=e; document.getElementById("l-pass").value=p; }
+
+async function doLogin(){
+  const email=document.getElementById("l-email")?.value?.trim();
+  const pass=document.getElementById("l-pass")?.value;
+  if(!email||!pass){toast("Missing fields","Enter email and password.","e");return;}
+  try {
+    const r=await api("POST","/api/auth/login",{email,password:pass});
+    TOKEN=r.token; USER=r.user;
+    localStorage.setItem("fb_token",TOKEN);
+    localStorage.setItem("fb_user",JSON.stringify(USER));
+    PAGE="dashboard";
+    toast("Welcome back!",`Signed in as ${USER.name}`,"s");
+    renderApp(); navTo("dashboard");
+  } catch(e){ toast("Login Failed",e.message,"e"); }
+}
+
+async function doRegister(){
+  const name=document.getElementById("r-name")?.value?.trim();
+  const email=document.getElementById("r-email")?.value?.trim();
+  const pass=document.getElementById("r-pass")?.value;
+  const role=document.getElementById("r-role")?.value;
+  if(!name||!email||!pass){toast("Missing Fields","Name, email and password are required.","e");return;}
+  if(pass.length<6){toast("Weak Password","Password must be at least 6 characters.","e");return;}
+  try {
+    const r=await api("POST","/api/auth/register",{
+      name,email,password:pass,role,
+      org:document.getElementById("r-org")?.value||"",
+      phone:document.getElementById("r-phone")?.value||"",
+      area:document.getElementById("r-area")?.value||""
+    });
+    TOKEN=r.token; USER=r.user;
+    localStorage.setItem("fb_token",TOKEN);
+    localStorage.setItem("fb_user",JSON.stringify(USER));
+    PAGE="dashboard";
+    toast("Account Created!",`Welcome to FoodBridge, ${USER.name}!`,"s");
+    renderApp(); navTo("dashboard");
+  } catch(e){ toast("Registration Failed",e.message,"e"); }
+}
+
+function doLogout(){
+  if(TOKEN) api("POST","/api/auth/logout").catch(()=>{});
+  TOKEN=null; USER=null;
+  localStorage.removeItem("fb_token"); localStorage.removeItem("fb_user");
+  renderLogin();
+}
+
+// ═══════════════════════════════════════════════════
+//  APP SHELL
+// ═══════════════════════════════════════════════════
+const NAV={
+  admin:[{s:"Overview"},{id:"dashboard",l:"Dashboard",i:"grid"},{id:"alerts",l:"Expiry Alerts",i:"bell",badge:true},{s:"Management"},{id:"inventory",l:"All Inventory",i:"box"},{id:"donations",l:"Donations",i:"heart"},{id:"banks",l:"Food Banks",i:"map"},{id:"staff",l:"Staff",i:"users"},{id:"ngos",l:"NGO Partners",i:"truck"},{s:"Reports"},{id:"analytics",l:"Analytics",i:"bar"}],
+  staff:[{s:"My Work"},{id:"dashboard",l:"Dashboard",i:"grid"},{id:"alerts",l:"Expiry Alerts",i:"bell",badge:true},{id:"inventory",l:"Inventory",i:"box"},{id:"donations",l:"Donations Log",i:"heart"}],
+  donor:[{s:"Donate"},{id:"dashboard",l:"My Dashboard",i:"grid"},{id:"donate",l:"New Donation",i:"plus"},{id:"mydonations",l:"My Donations",i:"list"}],
+  receiver:[{s:"Pickup"},{id:"dashboard",l:"Dashboard",i:"grid"},{id:"browse",l:"Browse Available",i:"search"},{id:"scheduled",l:"Scheduled Pickups",i:"truck"}],
+};
+const TITLES={dashboard:"Dashboard",alerts:"Expiry Alerts",inventory:"Food Inventory",donations:"All Donations",banks:"Food Bank Locations",staff:"Staff Management",ngos:"NGO Partners",analytics:"Analytics & Reports",donate:"New Donation",mydonations:"My Donations",browse:"Browse Available Food",scheduled:"Scheduled Pickups"};
+
+function renderApp(){
+  const navItems=NAV[USER.role]||[];
+  const dateStr=new Date().toLocaleDateString("en-IN",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  const navHtml=navItems.map(n=>{
+    if(n.s) return `<div class="nav-sec">${n.s}</div>`;
+    const badge=n.badge?`<span class="nav-badge" id="alert-badge" style="display:none">0</span>`:"";
+    return `<div class="nav-item ${PAGE===n.id?"active":""}" id="nav-${n.id}" onclick="navTo('${n.id}')">${IC[n.i]||""}${n.l}${badge}</div>`;
+  }).join("");
+
+  document.getElementById("root").innerHTML=`
+  <div class="app">
+    <div class="sidebar">
+      <div class="sb-top">
+        <div class="sb-brand">
+          <div class="brand-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg></div>
+          <div class="brand-name">FoodBridge</div>
+        </div>
+        <div class="brand-tag">Community Food Bank Network</div>
+      </div>
+      <div class="role-wrap">
+        <div class="role-lbl">Switch Role</div>
+        <select class="role-sel" onchange="switchRole(this.value)">
+          <option value="admin" ${USER.role==="admin"?"selected":""}>Admin</option>
+          <option value="staff" ${USER.role==="staff"?"selected":""}>Staff</option>
+          <option value="donor" ${USER.role==="donor"?"selected":""}>Donor</option>
+          <option value="receiver" ${USER.role==="receiver"?"selected":""}>NGO Receiver</option>
+        </select>
+      </div>
+      <nav class="sb-nav">${navHtml}</nav>
+      <div class="sb-footer">
+        <div class="sb-user">
+          <div class="sb-av" style="background:${avColor(USER.name)}">${inits(USER.name)}</div>
+          <div style="flex:1;min-width:0"><div class="sb-uname">${USER.name}</div><div class="sb-urole">${USER.role.charAt(0).toUpperCase()+USER.role.slice(1)}</div></div>
+          <div style="cursor:pointer;color:rgba(255,255,255,.35)" onclick="doLogout()" title="Logout">${IC.logout}</div>
+        </div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="topbar">
+        <div class="tb-info">
+          <div class="tb-title" id="top-title">Dashboard</div>
+          <div class="tb-sub">${dateStr}</div>
+        </div>
+        <div class="tb-actions">
+          <div class="srch">${IC.search}<input placeholder="Search..." id="g-search" oninput="handleSearch(this.value)"></div>
+          <div class="icon-btn" onclick="toggleAlertPanel()" title="Alerts">${IC.bell}<div class="notif-dot" id="n-dot" style="display:none"></div></div>
+          <div class="icon-btn" title="Profile" onclick="showProfile()">${IC.users}</div>
+        </div>
+      </div>
+      <div class="content fade-in" id="pg"></div>
+    </div>
+  </div>
+  <div id="alert-panel" style="display:none;position:fixed;top:60px;right:13px;width:330px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);z-index:500;max-height:460px;overflow-y:auto"></div>`;
+
+  loadAlertBadge();
+  startExpiryChecker();
+}
+
+function navTo(page){
+  PAGE=page;
+  document.querySelectorAll(".nav-item").forEach(el=>el.classList.remove("active"));
+  const el=document.getElementById(`nav-${page}`);
+  if(el) el.classList.add("active");
+  const tt=document.getElementById("top-title");
+  if(tt) tt.textContent=TITLES[page]||page;
+  const pc=document.getElementById("pg");
+  if(!pc) return;
+  pc.className="content fade-in";
+  pc.innerHTML=`<div class="loading"><div class="spinner"></div> Loading...</div>`;
+  const pages={
+    admin:{dashboard:pgAdminDash,alerts:pgAlerts,inventory:pgInventory,donations:pgDonations,banks:pgBanks,staff:pgStaff,ngos:pgNgos,analytics:pgAnalytics},
+    staff:{dashboard:pgStaffDash,alerts:pgAlerts,inventory:pgInventory,donations:pgDonations},
+    donor:{dashboard:pgDonorDash,donate:pgDonate,mydonations:pgMyDonations},
+    receiver:{dashboard:pgReceiverDash,browse:pgBrowse,scheduled:pgScheduled},
+  };
+  const fn=(pages[USER.role]||{})[page];
+  if(fn) fn(pc).catch(e=>{pc.innerHTML=`<div class="empty">${IC.warn}<p>Error: ${e.message}</p></div>`;});
+  else pc.innerHTML=`<div class="empty">${IC.box}<p>Page not available for your role</p></div>`;
+}
+
+async function switchRole(role){
+  const roleEmails={admin:"admin@foodbridge.org",staff:"divya@foodbridge.org",donor:"freshmart@store.com",receiver:"nisha@robinhoodarmy.com"};
+  const rolePasses={admin:"Admin@123",staff:"Staff@123",donor:"Donor@123",receiver:"Ngo@123"};
+  try {
+    if(TOKEN) api("POST","/api/auth/logout").catch(()=>{});
+    const r=await api("POST","/api/auth/login",{email:roleEmails[role],password:rolePasses[role]});
+    TOKEN=r.token; USER=r.user;
+    localStorage.setItem("fb_token",TOKEN);
+    localStorage.setItem("fb_user",JSON.stringify(USER));
+    PAGE="dashboard";
+    toast("Role Switched",`Now viewing as ${USER.name}`,"s");
+    renderApp(); navTo("dashboard");
+  } catch(e){ toast("Switch Failed",e.message,"e"); }
+}
+
+// ═══════════════════════════════════════════════════
+//  PAGE: ADMIN DASHBOARD
+// ═══════════════════════════════════════════════════
+async function pgAdminDash(pc){
+  const [stats,alerts,donations,banks]=await Promise.all([
+    api("GET","/api/dashboard"),
+    api("GET","/api/alerts"),
+    api("GET","/api/donations"),
+    api("GET","/api/banks"),
+  ]);
+  DONATIONS_CACHE=donations;
+  const urgent=alerts.filter(a=>daysLeft(a.expiry)<=3);
+  pc.innerHTML=`
+  ${urgent.length?`<div class="alert alert-d">${IC.warn}<div>
+    <div style="font-size:14px;font-weight:600;margin-bottom:4px">${urgent.length} item${urgent.length>1?"s":""} expiring within 3 days!</div>
+    <div style="font-size:13px">${urgent.map(i=>`${i.emoji} ${i.item.substring(0,22)} (${daysLeft(i.expiry)<=0?"today!":daysLeft(i.expiry)+"d"})`).join(" · ")}</div>
+    <button class="btn btn-danger btn-sm" style="margin-top:8px" onclick="navTo('alerts')">View Alerts & Schedule Pickups</button>
+  </div></div>`:""}
+  <div class="stats-grid">
+    <div class="stat g"><div class="stat-ico" style="background:var(--green-xl)">${IC.box.replace("currentColor","var(--green)")}</div><div class="stat-num" style="color:var(--green)">${stats.available}</div><div class="stat-lbl">Items Available</div><div class="stat-delta up">${IC.check} Ready for pickup</div></div>
+    <div class="stat r"><div class="stat-ico" style="background:var(--red-xl)">${IC.warn.replace("currentColor","var(--red)")}</div><div class="stat-num" style="color:var(--red)">${stats.expiring_soon}</div><div class="stat-lbl">Expiring ≤3 Days</div><div class="stat-delta dn">⚡ Urgent action needed</div></div>
+    <div class="stat b"><div class="stat-ico" style="background:var(--blue-xl)">${IC.heart.replace("currentColor","var(--blue)")}</div><div class="stat-num">${stats.total}</div><div class="stat-lbl">Total Donations</div><div class="stat-delta up">All time</div></div>
+    <div class="stat a"><div class="stat-ico" style="background:var(--amber-xl)">${IC.check.replace("currentColor","var(--amber)")}</div><div class="stat-num" style="color:var(--green)">${stats.picked_up}</div><div class="stat-lbl">Picked Up</div><div class="stat-delta up">Families helped</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-head"><div><div class="card-title">Recent Donations</div></div><button class="btn btn-sm" onclick="navTo('donations')">View all</button></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Item</th><th>Donor</th><th>Qty</th><th>Expiry</th><th>Status</th></tr></thead>
+        <tbody>${donations.slice(0,6).map(d=>`<tr>
+          <td><span style="font-size:17px;margin-right:7px">${d.emoji}</span><span style="font-weight:500">${d.item.substring(0,22)}${d.item.length>22?"…":""}</span></td>
+          <td style="color:var(--muted);font-size:12px">${d.donor_name}</td>
+          <td>${d.qty} ${d.unit}</td><td>${expiryTag(d.expiry)}</td><td>${statusTag(d.status)}</td>
+        </tr>`).join("")}</tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">Food Bank Capacity</div></div>
+      <div style="padding:15px">${banks.map(b=>{const p=Math.round(b.current/b.capacity*100);const c=p>85?"var(--red)":p>65?"var(--amber)":"var(--green-l)";return`<div style="margin-bottom:13px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="font-weight:500">${b.name}</span><span style="color:var(--muted);font-size:12px">${b.current}/${b.capacity} <span style="color:${c};font-weight:700">${p}%</span></span></div><div class="prog"><div class="prog-f" style="width:${p}%;background:${c}"></div></div><div style="font-size:11px;color:var(--muted);margin-top:2px">${b.location}</div></div>`;}).join("")}</div>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Quick Actions</div></div>
+      <div style="padding:15px;display:flex;flex-direction:column;gap:9px">
+        <button class="btn btn-primary btn-lg btn-full" onclick="navTo('donate')">${IC.plus} Register New Donation</button>
+        <button class="btn btn-lg btn-full" style="border-color:var(--amber);color:var(--amber)" onclick="navTo('alerts')">${IC.bell} View Expiry Alerts</button>
+        <button class="btn btn-lg btn-full" onclick="navTo('ngos')">${IC.truck} Manage NGO Partners</button>
+        <button class="btn btn-lg btn-full" onclick="navTo('analytics')">${IC.bar} Analytics & Reports</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">NGO Partners</div><button class="btn btn-sm" onclick="navTo('ngos')">Manage</button></div>
+      <div id="ngo-mini"></div>
+    </div>
+  </div>`;
+  api("GET","/api/ngos").then(ngos=>{
+    document.getElementById("ngo-mini").innerHTML=ngos.slice(0,4).map(n=>`<div style="display:flex;align-items:center;gap:11px;padding:11px 16px;border-bottom:1px solid var(--border)">
+      <div style="font-size:24px">${n.icon}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:600">${n.name}</div><div style="font-size:12px;color:var(--muted)">${n.area} · ${n.pickups} pickups</div></div>
+      <span class="tag ${n.verified?"tg":"ta"}">${n.verified?"✓ Verified":"Pending"}</span>
+    </div>`).join("");
+  });
+}
+
+// ═══════════════════════════════════════════════════
+//  PAGE: STAFF DASHBOARD
+// ═══════════════════════════════════════════════════
+async function pgStaffDash(pc){
+  const [stats,donations,alerts]=await Promise.all([api("GET","/api/dashboard"),api("GET","/api/donations"),api("GET","/api/alerts")]);
+  const urgent=alerts.filter(a=>daysLeft(a.expiry)<=3);
+  pc.innerHTML=`
+  ${urgent.length?`<div class="alert alert-d">${IC.warn}<div><div style="font-size:14px;font-weight:600;margin-bottom:3px">${urgent.length} items expiring soon!</div><div style="font-size:12px">${urgent.map(i=>i.emoji+" "+i.item.substring(0,18)).join(", ")}</div><button class="btn btn-danger btn-sm" style="margin-top:8px" onclick="navTo('alerts')">Handle Alerts</button></div></div>`:""}
+  <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat g"><div class="stat-num">${stats.available}</div><div class="stat-lbl">Available Items</div></div>
+    <div class="stat r"><div class="stat-num" style="color:var(--red)">${stats.expiring_soon}</div><div class="stat-lbl">Expiring Soon</div></div>
+    <div class="stat b"><div class="stat-num">${stats.total}</div><div class="stat-lbl">Total in System</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">All Food Items</div><button class="btn btn-sm btn-primary" onclick="navTo('inventory')">Full Inventory</button></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Item</th><th>Qty</th><th>Type</th><th>Expiry</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>${donations.slice(0,8).map(d=>`<tr>
+        <td>${d.emoji} <span style="font-weight:500">${d.item.substring(0,24)}</span></td>
+        <td>${d.qty} ${d.unit}</td>
+        <td><span class="tag tb">${d.type}</span></td>
+        <td>${expiryTag(d.expiry)}</td><td>${statusTag(d.status)}</td>
+        <td>${d.status==="available"?`<button class="btn btn-sm btn-primary" onclick="openPickupModal(${d.id})">Schedule</button>`:`<span style="color:var(--muted);font-size:12px">—</span>`}</td>
+      </tr>`).join("")}</tbody>
+    </table></div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  PAGE: DONOR DASHBOARD
+// ═══════════════════════════════════════════════════
+async function pgDonorDash(pc){
+  const [stats,donations]=await Promise.all([api("GET","/api/dashboard"),api("GET","/api/donations")]);
+  pc.innerHTML=`
+  <div class="alert alert-s">${IC.heart}<div><div style="font-size:14px;font-weight:600;margin-bottom:2px">Thank you for making a difference, ${USER.name}!</div><div style="font-size:13px">Your contributions help fight food waste and feed communities across Bengaluru.</div></div></div>
+  <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat g"><div class="stat-num">${stats.my_donations}</div><div class="stat-lbl">My Donations</div></div>
+    <div class="stat b"><div class="stat-num">${stats.total_qty}</div><div class="stat-lbl">Total Units Donated</div></div>
+    <div class="stat a"><div class="stat-num">${stats.picked_up}</div><div class="stat-lbl">Picked Up</div></div>
+  </div>
+  <div style="display:flex;gap:11px;margin-bottom:20px">
+    <button class="btn btn-primary btn-lg" onclick="navTo('donate')">${IC.plus} Donate Food Now</button>
+    <button class="btn btn-lg" onclick="navTo('mydonations')">${IC.list} View My Donations</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">My Recent Donations</div><button class="btn btn-sm btn-primary" onclick="navTo('donate')">${IC.plus} New Donation</button></div>
+    ${donations.length?`<div class="tbl-wrap"><table>
+      <thead><tr><th>Item</th><th>Qty</th><th>Food Bank</th><th>Donated</th><th>Expiry</th><th>Status</th></tr></thead>
+      <tbody>${donations.slice(0,8).map(d=>`<tr>
+        <td>${d.emoji} <strong>${d.item}</strong></td>
+        <td>${d.qty} ${d.unit}</td>
+        <td style="font-size:12px">${d.bank_name}</td>
+        <td style="font-size:12px;color:var(--muted)">${fmtDate(d.donated_on)}</td>
+        <td>${expiryTag(d.expiry)}</td><td>${statusTag(d.status)}</td>
+      </tr>`).join("")}</tbody>
+    </table></div>`:`<div class="empty">${IC.heart}<p>No donations yet. <a style="color:var(--green);cursor:pointer" onclick="navTo('donate')">Make your first donation!</a></p></div>`}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  PAGE: RECEIVER DASHBOARD
+// ═══════════════════════════════════════════════════
+async function pgReceiverDash(pc){
+  const [stats,avail,pickups,alerts]=await Promise.all([
+    api("GET","/api/dashboard"),
+    api("GET","/api/donations?status=available"),
+    api("GET","/api/pickups"),
+    api("GET","/api/alerts"),
+  ]);
+  const urgent=alerts.filter(a=>daysLeft(a.expiry)<=3&&a.status==="available");
+  const reserved=pickups.filter(p=>p.status==="reserved");
+  pc.innerHTML=`
+  ${urgent.length?`<div class="alert alert-d">${IC.warn}<div><div style="font-size:14px;font-weight:600;margin-bottom:3px">${urgent.length} items need urgent pickup!</div><div style="font-size:12px">${urgent.map(i=>i.emoji+" "+i.item.substring(0,18)+" ("+daysLeft(i.expiry)+"d)").join(" · ")}</div><button class="btn btn-danger btn-sm" style="margin-top:8px" onclick="navTo('browse')">Pickup Now</button></div></div>`:""}
+  <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat g"><div class="stat-num" style="color:var(--green)">${stats.available}</div><div class="stat-lbl">Available for Pickup</div></div>
+    <div class="stat r"><div class="stat-num" style="color:var(--red)">${stats.expiring_soon}</div><div class="stat-lbl">Expiring ≤3 Days</div></div>
+    <div class="stat b"><div class="stat-num">${stats.my_pickups}</div><div class="stat-lbl">Our Total Pickups</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Urgent Pickups</div><button class="btn btn-sm btn-primary" onclick="navTo('browse')">Browse All</button></div>
+      ${urgent.slice(0,4).map(item=>`<div class="pickup-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div style="font-size:14px;font-weight:600">${item.emoji} ${item.item}</div>
+          <div class="item-meta" style="margin-top:4px">${IC.pin} ${item.location}</div>
+          <div class="item-meta">${IC.clock} ${item.open_hours||"Check with bank"}</div></div>
+          <div style="text-align:right">${expiryTag(item.expiry)}<div style="font-size:12px;color:var(--muted);margin-top:3px">${item.qty} ${item.unit}</div></div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:7px">
+          <button class="btn btn-primary btn-sm" onclick="openPickupModal(${item.id})">Schedule Pickup</button>
+          <button class="btn btn-sm" onclick="viewItem(${item.id})">Details</button>
+        </div>
+      </div>`).join("")||`<div class="empty">${IC.check}<p>No urgent pickups right now</p></div>`}
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">My Scheduled Pickups</div><button class="btn btn-sm" onclick="navTo('scheduled')">View All</button></div>
+      ${reserved.slice(0,4).map(item=>`<div class="pickup-card">
+        <div style="display:flex;justify-content:space-between">
+          <div><div style="font-size:13px;font-weight:600">${item.emoji} ${item.item.substring(0,26)}</div><div class="item-meta">${IC.pin} ${item.bank_name}</div></div>
+          <div>${expiryTag(item.expiry)}</div>
+        </div>
+        <button class="btn btn-sm btn-primary" style="margin-top:8px" onclick="confirmPickup(${item.id})">✓ Confirm Pickup Done</button>
+      </div>`).join("")||`<div class="empty">${IC.truck}<p>No scheduled pickups</p></div>`}
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  PAGE: ALERTS
+// ═══════════════════════════════════════════════════
+async function pgAlerts(pc){
+  const items=await api("GET","/api/alerts");
+  const crit=items.filter(i=>daysLeft(i.expiry)<=2).length;
+  const warn=items.filter(i=>daysLeft(i.expiry)>2).length;
+  pc.innerHTML=`
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+    <div style="background:var(--red-xl);color:var(--red);padding:5px 13px;border-radius:20px;font-size:13px;font-weight:600">${crit} critical</div>
+    <div style="background:var(--amber-xl);color:#7A3010;padding:5px 13px;border-radius:20px;font-size:13px;font-weight:600">${warn} warning</div>
+    <div style="color:var(--muted);font-size:13px">Items expiring within 7 days</div>
+    <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="toast('Notifications Sent','All verified NGO partners emailed about expiring items.','s')">${IC.mail} Notify All NGOs</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">Expiry Alert Dashboard (${items.length} items)</div></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Item</th><th>Qty</th><th>Food Bank</th><th>Location</th><th>Expiry</th><th>Days Left</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>${items.length?items.map(item=>{
+        const d=daysLeft(item.expiry);
+        return `<tr>
+          <td><div style="display:flex;align-items:center;gap:8px"><span style="font-size:19px">${item.emoji}</span><div><div style="font-size:13px;font-weight:500">${item.item}</div><div style="font-size:11px;color:var(--muted)">${item.donor_name}</div></div></div></td>
+          <td>${item.qty} ${item.unit}</td><td style="font-size:12px">${item.bank_name}</td>
+          <td style="font-size:12px;color:var(--muted)">${item.location}</td><td style="font-size:12px">${item.expiry}</td>
+          <td>${d<=0?`<span style="color:var(--red);font-weight:700">EXPIRED</span>`:d<=2?`<span style="color:var(--red);font-weight:700">${d}d ⚠️</span>`:`<span style="color:var(--amber);font-weight:600">${d}d</span>`}</td>
+          <td>${statusTag(item.status)}</td>
+          <td><button class="btn btn-sm ${d<=2?"btn-danger":""}" onclick="openPickupModal(${item.id})">Schedule</button></td>
+        </tr>`;
+      }).join(""):`<tr><td colspan="8" class="empty">No expiry alerts. Great job! 🎉</td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  PAGE: INVENTORY
+// ═══════════════════════════════════════════════════
+async function pgInventory(pc){
+  let donations=await api("GET","/api/donations"); DONATIONS_CACHE=donations;
+  const render=()=>{
+    let items=donations;
+    if(FILTER==="available") items=donations.filter(d=>d.status==="available");
+    else if(FILTER==="reserved") items=donations.filter(d=>d.status==="reserved");
+    else if(FILTER==="picked_up") items=donations.filter(d=>d.status==="picked_up");
+    else if(FILTER==="expiring") items=donations.filter(d=>daysLeft(d.expiry)<=7&&d.status!=="picked_up");
+    pc.innerHTML=`
+    <div class="card">
+      <div class="card-head"><div><div class="card-title">Food Inventory (${items.length} items)</div><div class="card-sub">All donations across all food banks</div></div>
+        <div style="display:flex;gap:7px"><button class="btn btn-sm btn-primary" onclick="openAddItemModal()">${IC.plus} Add Item</button><button class="btn btn-sm" onclick="exportCSV()">Export CSV</button></div>
+      </div>
+      <div class="filter-bar">
+        ${["all","available","reserved","picked_up","expiring"].map(v=>`<div class="chip ${FILTER===v?"active":""}" onclick="setFilter('${v}',true)">${v==="all"?"All Items":v==="picked_up"?"Picked Up":v.charAt(0).toUpperCase()+v.slice(1)}</div>`).join("")}
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Item</th><th>Type</th><th>Qty</th><th>Donor</th><th>Food Bank</th><th>Location</th><th>Donated</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>${items.length?items.map(d=>`<tr>
+          <td><span style="font-size:17px;margin-right:6px">${d.emoji}</span><span style="font-weight:500">${d.item}</span></td>
+          <td><span class="tag tb">${d.type}</span></td>
+          <td>${d.qty} ${d.unit}</td>
+          <td><div style="font-size:12px;font-weight:500">${d.donor_name}</div><div style="font-size:11px;color:var(--muted)">${d.org||""}</div></td>
+          <td style="font-size:12px">${d.bank_name}</td>
+          <td style="font-size:12px;color:var(--muted)">${d.location}</td>
+          <td style="font-size:12px;color:var(--muted)">${fmtDate(d.donated_on)}</td>
+          <td>${expiryTag(d.expiry)}</td><td>${statusTag(d.status)}</td>
+          <td><div style="display:flex;gap:4px">
+            ${d.status==="available"?`<button class="btn btn-sm btn-primary" onclick="openPickupModal(${d.id})">Pickup</button>`:""}
+            <button class="btn btn-sm" onclick="deleteItem(${d.id})" style="color:var(--red)">${IC.trash}</button>
+          </div></td>
+        </tr>`).join(""):`<tr><td colspan="10" class="empty">No items match this filter.</td></tr>`}</tbody>
+      </table></div>
+    </div>`;
+  };
+  window._inventoryRender=render; render();
+}
+
+function setFilter(f,rerender=false){ FILTER=f; if(rerender&&window._inventoryRender) window._inventoryRender(); }
+
+// ═══════════════════════════════════════════════════
+//  PAGE: DONATIONS
+// ═══════════════════════════════════════════════════
+async function pgDonations(pc){
+  const donations=await api("GET","/api/donations");
+  pc.innerHTML=`
+  <div class="card">
+    <div class="card-head"><div class="card-title">All Donor Contributions (${donations.length})</div><button class="btn btn-sm btn-primary" onclick="openAddItemModal()">${IC.plus} Add</button></div>
+    ${donations.map(d=>`<div class="donor-row">
+      <div class="d-av" style="background:${avColor(d.donor_name)}">${inits(d.donor_name)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+          <div><div style="font-size:14px;font-weight:600">${d.emoji} ${d.item}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">${d.donor_name} · ${d.org||"—"}</div>
+          <div style="font-size:12px;color:var(--muted)">${IC.pin.replace("viewBox","style='width:11px;height:11px;display:inline;vertical-align:middle' viewBox")} ${d.location} · ${d.bank_name}</div></div>
+          <div style="text-align:right;flex-shrink:0">${statusTag(d.status)}<div style="font-size:11px;color:var(--muted);margin-top:4px">${fmtDate(d.donated_on)}</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;margin-top:7px;flex-wrap:wrap">
+          <span style="background:var(--bg);border:1px solid var(--border);padding:3px 9px;border-radius:6px;font-size:12px;font-weight:500">${d.qty} ${d.unit}</span>
+          ${expiryTag(d.expiry)}<span class="tag tb">${d.type}</span>
+          ${d.reserved_by?`<span class="tag ta">Reserved: ${d.reserved_by}</span>`:""}
+          ${d.picked_by?`<span class="tag tg">Picked: ${d.picked_by}</span>`:""}
+        </div>
+      </div>
+    </div>`).join("")}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  PAGE: BANKS
+// ═══════════════════════════════════════════════════
+async function pgBanks(pc){
+  const banks=await api("GET","/api/banks");
+  pc.innerHTML=`
+  <div class="card" style="margin-bottom:17px">
+    <div class="card-head"><div class="card-title">Food Banks across Bengaluru</div></div>
+    <div class="map-vis">
+      <div class="map-grid-bg"></div>
+      <div class="map-center">${IC.pin}<div>Bengaluru, Karnataka</div><div style="font-size:11px">${banks.length} active food banks</div></div>
+      ${banks.map((b,i)=>{const p=b.current/b.capacity;const c=p>.85?"var(--red)":p>.65?"var(--amber)":"var(--green-l)";const ps=[{l:20,t:55},{l:62,t:35},{l:30,t:15},{l:52,t:68},{l:75,t:25}];return`<div class="pin" style="left:${ps[i].l}%;top:${ps[i].t}%" onclick="toast('${b.name}','${b.location}','s')" title="${b.name}"><div class="pin-dot" style="background:${c}"></div><div class="pin-lbl">${b.name.split(" ").slice(0,2).join(" ")}</div></div>`}).join("")}
+    </div>
+    <div style="display:flex;gap:12px;padding:9px 17px;font-size:12px;border-top:1px solid var(--border)">
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:9px;height:9px;border-radius:50%;background:var(--green-l);display:inline-block"></span>Normal</span>
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:9px;height:9px;border-radius:50%;background:var(--amber);display:inline-block"></span>Near capacity</span>
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block"></span>Over capacity</span>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:13px">
+    ${banks.map(b=>{const p=Math.round(b.current/b.capacity*100);const c=p>85?"var(--red)":p>65?"var(--amber)":"var(--green)";return`<div class="bank-card">
+      <div class="bank-head"><div style="font-size:15px;font-weight:600;margin-bottom:3px">${b.name}</div><div style="font-size:12px;color:var(--muted)">${IC.pin.replace("viewBox","style='width:11px;height:11px;display:inline;vertical-align:middle' viewBox")} ${b.location}</div></div>
+      <div class="bank-body">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--muted)">Capacity</span><span><strong>${b.current}</strong>/${b.capacity} &nbsp;<span style="color:${c};font-weight:700">${p}%</span></span></div>
+        <div class="prog" style="margin-bottom:11px"><div class="prog-f" style="width:${p}%;background:${c}"></div></div>
+        <div style="font-size:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:11px">
+          <div><span style="color:var(--muted)">Manager</span><div style="font-weight:500">${b.manager}</div></div>
+          <div><span style="color:var(--muted)">Available</span><div style="font-weight:500;color:var(--green)">${b.items_available} items</div></div>
+          <div><span style="color:var(--muted)">Hours</span><div>${b.open_hours}</div></div>
+          <div><span style="color:var(--muted)">Contact</span><div>${b.contact}</div></div>
+        </div>
+        <button class="btn btn-sm btn-full" onclick="navTo('inventory')">${IC.box} View Inventory</button>
+      </div>
+    </div>`}).join("")}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  PAGE: STAFF
+// ═══════════════════════════════════════════════════
+async function pgStaff(pc){
+  const staff=await api("GET","/api/staff");
+  pc.innerHTML=`
+  <div class="card">
+    <div class="card-head"><div class="card-title">Staff Members (${staff.length})</div><button class="btn btn-sm btn-primary" onclick="openAddStaffModal()">${IC.plus} Add Staff</button></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Name</th><th>Role</th><th>Assigned Bank</th><th>Shifts</th><th>Email</th><th>Joined</th><th>Status</th></tr></thead>
+      <tbody>${staff.map(s=>`<tr>
+        <td><div style="display:flex;align-items:center;gap:9px"><div class="d-av" style="width:30px;height:30px;font-size:11px;background:${avColor(s.name)}">${inits(s.name)}</div><span style="font-weight:500">${s.name}</span></div></td>
+        <td style="font-size:12px">${s.role}</td><td style="font-size:12px;color:var(--muted)">${s.bank_name}</td>
+        <td style="font-size:12px">${s.shifts}</td><td style="font-size:12px;color:var(--muted)">${s.email}</td>
+        <td style="font-size:12px;color:var(--muted)">${fmtDate(s.joined)}</td>
+        <td><span class="tag ${s.status==="active"?"tg":"ta"}">${s.status}</span></td>
+      </tr>`).join("")}</tbody>
+    </table></div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  PAGE: NGOs
+// ═══════════════════════════════════════════════════
+async function pgNgos(pc){
+  const ngos=await api("GET","/api/ngos");
+  pc.innerHTML=`
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:15px">
+    ${ngos.map(n=>`<div class="card" style="padding:17px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div style="font-size:34px">${n.icon}</div>
+        <span class="tag ${n.verified?"tg":"ta"}">${n.verified?"✓ Verified":"Pending"}</span>
+      </div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:3px">${n.name}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">${IC.pin.replace("viewBox","style='width:11px;height:11px;display:inline;vertical-align:middle' viewBox")} ${n.area}, Bengaluru</div>
+      <div style="border-top:1px solid var(--border);padding-top:9px;display:flex;flex-direction:column;gap:5px">
+        <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px">${IC.users.replace("viewBox","style='width:12px;height:12px' viewBox")} ${n.contact}</div>
+        <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px">${IC.mail.replace("viewBox","style='width:12px;height:12px' viewBox")} ${n.email}</div>
+        <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px">${IC.phone.replace("viewBox","style='width:12px;height:12px' viewBox")} ${n.phone}</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:11px;padding-top:9px;border-top:1px solid var(--border)">
+        <div style="font-size:13px"><span style="font-weight:700;color:var(--green);font-size:18px">${n.pickups}</span> <span style="color:var(--muted)">pickups</span></div>
+        <div style="display:flex;gap:5px">
+          <button class="btn btn-sm" onclick="toast('Request Sent','Pickup request sent to ${n.name}','s')">${IC.truck} Request</button>
+          ${!n.verified&&USER.role==="admin"?`<button class="btn btn-sm btn-primary" onclick="verifyNgo(${n.id},this)">Verify</button>`:""}
+        </div>
+      </div>
+    </div>`).join("")}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  PAGE: ANALYTICS
+// ═══════════════════════════════════════════════════
+async function pgAnalytics(pc){
+  const data=await api("GET","/api/analytics");
+  const {totals,by_type,by_bank,recovery_rate}=data;
+  const maxT=Math.max(...by_type.map(x=>x.total_qty||1));
+  const monthly=[{m:"Oct",v:45},{m:"Nov",v:68},{m:"Dec",v:92},{m:"Jan",v:78},{m:"Feb",v:110},{m:"Mar",v:134}];
+  const maxM=Math.max(...monthly.map(x=>x.v));
+  const cols=["var(--green)","var(--blue)","var(--amber)","var(--teal)","var(--red)","#B5838D","#52B788","#4A4E69"];
+  pc.innerHTML=`
+  <div class="stats-grid">
+    <div class="stat g"><div class="stat-num" style="color:var(--green)">2,847</div><div class="stat-lbl">Meals Served (Mar)</div><div class="stat-delta up">↑ 18% vs last month</div></div>
+    <div class="stat b"><div class="stat-num">₹4.2L</div><div class="stat-lbl">Food Value Saved</div><div class="stat-delta up">↑ This year</div></div>
+    <div class="stat a"><div class="stat-num">147</div><div class="stat-lbl">Families Helped</div><div class="stat-delta up">Regular beneficiaries</div></div>
+    <div class="stat r"><div class="stat-num" style="color:var(--green)">${recovery_rate}%</div><div class="stat-lbl">Food Recovery Rate</div><div class="stat-delta up">↑ Industry best</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Donations by Category</div></div>
+      <div style="padding:16px">${by_type.map((t,i)=>`<div style="margin-bottom:11px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="font-weight:500">${t.type}</span><span style="color:var(--muted)">${t.total_qty} units · ${t.count} donations</span></div>
+        <div class="prog"><div class="prog-f" style="width:${Math.round((t.total_qty||1)/maxT*100)}%;background:${cols[i%cols.length]}"></div></div>
+      </div>`).join("")}</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">Monthly Trend</div></div>
+      <div style="padding:16px">
+        <div class="chart-bars">${monthly.map(m=>`<div class="bar-col"><div class="bar-val">${m.v}</div><div class="bar-fill" style="height:${Math.round(m.v/maxM*95)}px;background:var(--green-l)"></div><div class="bar-lbl">${m.m}</div></div>`).join("")}</div>
+        <div style="text-align:center;font-size:12px;color:var(--muted);margin-top:10px">Items donated per month (last 6 months)</div>
+      </div>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Pickup Status Breakdown</div></div>
+      <div style="padding:16px">
+        ${[["Picked Up Successfully",totals.picked_up,"var(--green)"],["Currently Available",totals.available,"var(--teal)"],["Reserved / Pending",totals.reserved,"var(--amber)"]].map(([l,v,c])=>`<div style="margin-bottom:11px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="font-weight:500">${l}</span><span style="color:var(--muted)">${v} items</span></div>
+          <div class="prog"><div class="prog-f" style="width:${Math.round(v/totals.total*100||0)}%;background:${c}"></div></div>
+        </div>`).join("")}
+        <div style="background:var(--green-xl);border-radius:10px;padding:14px;text-align:center;margin-top:15px">
+          <div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--green-dk)">${recovery_rate}%</div>
+          <div style="font-size:13px;color:var(--green);margin-top:2px">Overall Food Recovery Rate</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">Donations per Food Bank</div></div>
+      <div>${by_bank.map(b=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 17px;border-bottom:1px solid var(--border)">
+        <div><div style="font-size:13px;font-weight:500">${b.name}</div><div style="font-size:12px;color:var(--muted)">${b.available} available now</div></div>
+        <div style="text-align:right"><div style="font-size:16px;font-weight:700;color:var(--green)">${b.donations||0}</div><div style="font-size:11px;color:var(--muted)">donations</div></div>
+      </div>`).join("")}</div>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  PAGE: DONATE FORM
+// ═══════════════════════════════════════════════════
+async function pgDonate(pc){
+  const banks=await api("GET","/api/banks");
+  pc.innerHTML=`
+  <div style="max-width:640px">
+    <div class="alert alert-s" style="margin-bottom:18px">${IC.heart}<div><div style="font-size:14px;font-weight:600">Thank you for your generosity!</div><div style="font-size:13px">Your donation directly helps families and communities across Bengaluru.</div></div></div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">Register New Food Donation</div><div class="card-sub">Fields marked * are required</div></div>
+      <div class="form-grid">
+        <div class="fg form-full"><label>Food Item Name *</label><input id="d-item" type="text" placeholder="e.g. Basmati Rice, Cooked Dal, Fresh Vegetables"></div>
+        <div class="fg"><label>Category *</label><select id="d-type"><option>Vegetables</option><option>Fruits</option><option>Dry Goods</option><option>Cooked Food</option><option>Packaged</option><option>Dairy</option><option>Beverages</option><option>Canned</option></select></div>
+        <div class="fg"><label>Quantity *</label><input id="d-qty" type="number" placeholder="e.g. 25" min="0.1" step="0.1"></div>
+        <div class="fg"><label>Unit *</label><select id="d-unit"><option>kg</option><option>litres</option><option>servings</option><option>units</option><option>packs</option><option>cans</option></select></div>
+        <div class="fg"><label>Best Before / Expiry Date *</label><input id="d-expiry" type="date" min="${new Date().toISOString().split("T")[0]}"></div>
+        <div class="fg"><label>Drop-off Food Bank *</label><select id="d-bank">${banks.map(b=>`<option value="${b.id}">${b.name} — ${b.location}</option>`).join("")}</select></div>
+        <div class="fg"><label>Storage Requirement</label><select id="d-storage"><option>Room temperature</option><option>Refrigerated (2–8°C)</option><option>Frozen</option><option>Cool & dry</option></select></div>
+        <div class="fg form-full"><label>Additional Notes</label><textarea id="d-notes" placeholder="Allergens, packaging details, collection window, special instructions..."></textarea></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" onclick="navTo('dashboard')">Cancel</button>
+        <button class="btn btn-primary" id="submit-btn" onclick="submitDonation()">Submit Donation →</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  PAGE: MY DONATIONS
+// ═══════════════════════════════════════════════════
+async function pgMyDonations(pc){
+  const donations=await api("GET","/api/donations");
+  pc.innerHTML=`
+  <div class="card">
+    <div class="card-head"><div class="card-title">My Donations (${donations.length})</div><button class="btn btn-sm btn-primary" onclick="navTo('donate')">${IC.plus} New Donation</button></div>
+    ${donations.length?`<div class="tbl-wrap"><table>
+      <thead><tr><th>Item</th><th>Type</th><th>Qty</th><th>Food Bank</th><th>Donated On</th><th>Expiry</th><th>Status</th></tr></thead>
+      <tbody>${donations.map(d=>`<tr>
+        <td>${d.emoji} <strong>${d.item}</strong></td>
+        <td><span class="tag tb">${d.type}</span></td>
+        <td>${d.qty} ${d.unit}</td><td style="font-size:12px">${d.bank_name}</td>
+        <td style="font-size:12px;color:var(--muted)">${fmtDate(d.donated_on)}</td>
+        <td>${expiryTag(d.expiry)}</td><td>${statusTag(d.status)}</td>
+      </tr>`).join("")}</tbody>
+    </table></div>`:
+    `<div class="empty">${IC.heart}<p>No donations yet. <a style="color:var(--green);cursor:pointer" onclick="navTo('donate')">Make your first donation!</a></p></div>`}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  PAGE: BROWSE
+// ═══════════════════════════════════════════════════
+async function pgBrowse(pc){
+  const items=await api("GET","/api/donations?status=available");
+  pc.innerHTML=`
+  <div style="display:flex;gap:9px;margin-bottom:17px;flex-wrap:wrap">
+    <div class="srch" style="flex:1;min-width:180px">${IC.search}<input id="b-srch" placeholder="Search items..." oninput="filterBrowse()"></div>
+    <select id="b-type" style="padding:7px 11px;border:1px solid var(--border);border-radius:9px;background:var(--bg2);color:var(--text);font-size:13px" onchange="filterBrowse()">
+      <option value="">All Categories</option>
+      ${[...new Set(items.map(i=>i.type))].map(t=>`<option>${t}</option>`).join("")}
+    </select>
+    <select id="b-exp" style="padding:7px 11px;border:1px solid var(--border);border-radius:9px;background:var(--bg2);color:var(--text);font-size:13px" onchange="filterBrowse()">
+      <option value="">Any Expiry</option>
+      <option value="urgent">Expiring ≤3 days</option>
+      <option value="week">Within a week</option>
+    </select>
+  </div>
+  <div id="browse-grid" class="item-grid">
+    ${items.map(item=>{const d=daysLeft(item.expiry);return`<div class="item-card ${d<=3?"urgent":""}" onclick="openPickupModal(${item.id})" data-name="${item.item.toLowerCase()}" data-type="${item.type}" data-days="${d}">
+      ${d<=3?`<div class="urgent-pill">Urgent</div>`:""}
+      <div class="item-emoji">${item.emoji}</div>
+      <div class="item-name">${item.item}</div>
+      <div style="margin-top:5px">${expiryTag(item.expiry)}</div>
+      <div class="item-meta">${IC.box.replace("viewBox","style='width:10px;height:10px' viewBox")} ${item.qty} ${item.unit}</div>
+      <div class="item-meta">${IC.pin.replace("viewBox","style='width:10px;height:10px' viewBox")} ${item.location}</div>
+      <div class="item-meta" style="font-size:11px">${item.bank_name}</div>
+      <span class="tag tb" style="margin-top:6px">${item.type}</span>
+      <div style="margin-top:10px"><button class="btn btn-primary btn-sm btn-full">Schedule Pickup →</button></div>
+    </div>`}).join("")}
+  </div>`;
+}
+
+function filterBrowse(){
+  const q=(document.getElementById("b-srch")?.value||"").toLowerCase();
+  const type=document.getElementById("b-type")?.value||"";
+  const exp=document.getElementById("b-exp")?.value||"";
+  document.querySelectorAll("#browse-grid .item-card").forEach(c=>{
+    const n=c.dataset.name||"",t=c.dataset.type||"",d=parseInt(c.dataset.days||"999");
+    const ok=(q===""||n.includes(q))&&(type===""||t===type)&&(exp===""||exp==="urgent"&&d<=3||exp==="week"&&d<=7);
+    c.style.display=ok?"":"none";
+  });
+}
+
+// ═══════════════════════════════════════════════════
+//  PAGE: SCHEDULED PICKUPS
+// ═══════════════════════════════════════════════════
+async function pgScheduled(pc){
+  const pickups=await api("GET","/api/pickups");
+  pc.innerHTML=`
+  <div class="card">
+    <div class="card-head"><div class="card-title">Pickup Schedule</div><button class="btn btn-sm btn-primary" onclick="navTo('browse')">${IC.search} Find More</button></div>
+    ${pickups.length?`<div class="tbl-wrap"><table>
+      <thead><tr><th>Item</th><th>Qty</th><th>Food Bank</th><th>Location</th><th>Expiry</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>${pickups.map(d=>`<tr>
+        <td>${d.emoji} <span style="font-weight:500">${d.item}</span></td>
+        <td>${d.qty} ${d.unit}</td><td style="font-size:12px">${d.bank_name}</td>
+        <td style="font-size:12px;color:var(--muted)">${d.location}</td>
+        <td>${expiryTag(d.expiry)}</td><td>${statusTag(d.status)}</td>
+        <td>${d.status==="reserved"?`<button class="btn btn-sm btn-primary" onclick="confirmPickup(${d.id})">✓ Confirm Done</button>`:`<span class="tag tg">Completed</span>`}</td>
+      </tr>`).join("")}</tbody>
+    </table></div>`:
+    `<div class="empty">${IC.truck}<p>No scheduled pickups. <a style="color:var(--green);cursor:pointer" onclick="navTo('browse')">Browse available items</a>.</p></div>`}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  MODALS & ACTIONS
+// ═══════════════════════════════════════════════════
+async function openPickupModal(id){
+  let item;
+  try { item=await api("GET",`/api/donations/${id}`); } catch(e){toast("Error",e.message,"e");return;}
+  const d=daysLeft(item.expiry);
+  const todayStr=new Date().toISOString().split("T")[0];
+  openModal(`
+    <div class="modal-head">
+      <div><div class="modal-title">Schedule Pickup</div><div style="font-size:13px;color:var(--muted);margin-top:3px">${item.emoji} ${item.item}</div></div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div style="padding:18px">
+      ${d<=2?`<div class="alert alert-d" style="margin-bottom:14px">${IC.warn}<div><strong>Urgent!</strong> Expires ${d<=0?"today or already expired":"in "+d+" day(s)"}. Schedule immediately!</div></div>`:""}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:11px"><div style="font-size:11px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;font-weight:600">Quantity</div><div style="font-size:15px;font-weight:700">${item.qty} ${item.unit}</div></div>
+        <div style="background:${d<=3?"var(--red-xl)":"var(--bg)"};border:1px solid ${d<=3?"#FFCDD4":"var(--border)"};border-radius:9px;padding:11px"><div style="font-size:11px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;font-weight:600">Expiry</div><div style="font-size:14px;font-weight:700">${item.expiry}</div>${expiryTag(item.expiry)}</div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:11px"><div style="font-size:11px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;font-weight:600">Food Bank</div><div style="font-size:13px;font-weight:600">${item.bank_name}</div><div style="font-size:12px;color:var(--muted)">${item.open_hours||""}</div></div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:11px"><div style="font-size:11px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;font-weight:600">Location</div><div style="font-size:13px;font-weight:600">${item.location}</div><div style="font-size:12px;color:var(--muted)">${item.bank_contact||item.contact||""}</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="fg"><label>Pickup Date *</label><input type="date" id="pu-date" value="${todayStr}" min="${todayStr}"></div>
+        <div class="fg"><label>Pickup Time</label><select id="pu-time"><option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option></select></div>
+        <div class="fg"><label>Contact Person *</label><input type="text" id="pu-contact" value="${USER.name}"></div>
+        <div class="fg"><label>Vehicle / Transport</label><select id="pu-vehicle"><option>Delivery Truck</option><option>Mini Van</option><option>Bike / Scooty</option><option>Car</option><option>On Foot (small qty)</option></select></div>
+        <div class="fg" style="grid-column:1/-1"><label>Notes</label><textarea id="pu-notes" placeholder="Special requirements or instructions..."></textarea></div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmSchedule(${id})">Confirm Pickup →</button>
+    </div>`);
+}
+
+async function confirmSchedule(id){
+  const btn=document.querySelector(".form-actions .btn-primary");
+  if(btn){btn.disabled=true;btn.innerHTML=`<div class="spinner"></div> Scheduling...`;}
+  try {
+    await api("POST","/api/pickups/schedule",{
+      donation_id:id,
+      pickup_date:document.getElementById("pu-date")?.value,
+      pickup_time:document.getElementById("pu-time")?.value,
+      contact:document.getElementById("pu-contact")?.value,
+      vehicle:document.getElementById("pu-vehicle")?.value,
+      notes:document.getElementById("pu-notes")?.value,
+    });
+    closeModal();
+    toast("Pickup Scheduled!","Your pickup has been confirmed and registered in the database.","s");
+    navTo(PAGE);
+  } catch(e){ toast("Error",e.message,"e"); if(btn){btn.disabled=false;btn.innerHTML="Confirm Pickup →";} }
+}
+
+async function confirmPickup(id){
+  try {
+    await api("POST",`/api/pickups/confirm/${id}`);
+    toast("Pickup Confirmed!","Item marked as picked up successfully.","s");
+    navTo(PAGE);
+  } catch(e){ toast("Error",e.message,"e"); }
+}
+
+async function viewItem(id){
+  const item=await api("GET",`/api/donations/${id}`).catch(()=>null);
+  if(!item) return;
+  openModal(`
+    <div class="modal-head"><div class="modal-title">${item.emoji} ${item.item}</div><button class="modal-close" onclick="closeModal()">×</button></div>
+    <div style="padding:18px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:16px">
+        ${[["Category",item.type],["Quantity",item.qty+" "+item.unit],["Donor",item.donor_name],["Organisation",item.org||"—"],["Contact",item.contact||item.bank_contact||"—"],["Donated On",fmtDate(item.donated_on)],["Food Bank",item.bank_name],["Location",item.location]].map(([l,v])=>`<div style="background:var(--bg);border-radius:8px;padding:10px 13px"><div style="font-size:11px;color:var(--muted);margin-bottom:2px;font-weight:600;text-transform:uppercase">${l}</div><div style="font-size:13px;font-weight:500">${v||"—"}</div></div>`).join("")}
+      </div>
+      <div style="background:var(--bg);border-radius:8px;padding:13px;display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px;font-weight:600;text-transform:uppercase">Expiry Date</div><div style="font-size:16px;font-weight:700">${item.expiry}</div></div>
+        ${expiryTag(item.expiry)}
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="closeModal()">Close</button>
+      <button class="btn btn-primary" onclick="closeModal();openPickupModal(${id})">Schedule Pickup →</button>
+    </div>`);
+}
+
+function openAddItemModal(){
+  api("GET","/api/banks").then(banks=>{
+    openModal(`
+      <div class="modal-head"><div class="modal-title">Add Food Item</div><button class="modal-close" onclick="closeModal()">×</button></div>
+      <div class="form-grid">
+        <div class="fg form-full"><label>Item Name *</label><input id="ai-item" type="text" placeholder="e.g. Basmati Rice"></div>
+        <div class="fg"><label>Category</label><select id="ai-type"><option>Vegetables</option><option>Fruits</option><option>Dry Goods</option><option>Cooked Food</option><option>Packaged</option><option>Dairy</option><option>Beverages</option><option>Canned</option></select></div>
+        <div class="fg"><label>Quantity</label><input id="ai-qty" type="number" placeholder="25" min="0.1" step="0.1"></div>
+        <div class="fg"><label>Unit</label><select id="ai-unit"><option>kg</option><option>litres</option><option>servings</option><option>units</option><option>packs</option><option>cans</option></select></div>
+        <div class="fg"><label>Expiry Date *</label><input id="ai-expiry" type="date"></div>
+        <div class="fg"><label>Food Bank</label><select id="ai-bank">${banks.map(b=>`<option value="${b.id}">${b.name}</option>`).join("")}</select></div>
+        <div class="fg form-full"><label>Notes</label><textarea id="ai-notes" placeholder="Storage, allergens, etc."></textarea></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="addItemFromModal()">Add Item →</button>
+      </div>`);
+  });
+}
+
+async function addItemFromModal(){
+  const name=document.getElementById("ai-item")?.value?.trim();
+  const expiry=document.getElementById("ai-expiry")?.value;
+  if(!name||!expiry){toast("Missing Fields","Name and expiry date are required.","e");return;}
+  try {
+    await api("POST","/api/donations",{
+      item:name,type:document.getElementById("ai-type")?.value,
+      qty:parseFloat(document.getElementById("ai-qty")?.value)||1,
+      unit:document.getElementById("ai-unit")?.value,
+      expiry,bank_id:parseInt(document.getElementById("ai-bank")?.value)||1,
+      notes:document.getElementById("ai-notes")?.value,
+    });
+    closeModal();toast("Item Added","New food item saved to database.","s");navTo(PAGE);
+  } catch(e){toast("Error",e.message,"e");}
+}
+
+function openAddStaffModal(){
+  api("GET","/api/banks").then(banks=>{
+    openModal(`
+      <div class="modal-head"><div class="modal-title">Add Staff Member</div><button class="modal-close" onclick="closeModal()">×</button></div>
+      <div class="form-grid">
+        <div class="fg"><label>Full Name *</label><input id="st-name" type="text" placeholder="Full name"></div>
+        <div class="fg"><label>Role</label><select id="st-role"><option>Inventory Manager</option><option>Pickup Coordinator</option><option>Distribution Head</option><option>Volunteer Lead</option><option>Logistics Officer</option></select></div>
+        <div class="fg"><label>Assigned Bank</label><select id="st-bank">${banks.map(b=>`<option value="${b.id}">${b.name}</option>`).join("")}</select></div>
+        <div class="fg"><label>Shifts</label><select id="st-shifts"><option>Mon–Fri</option><option>Mon–Sat</option><option>Daily</option><option>Weekends</option><option>Tue–Sun</option></select></div>
+        <div class="fg form-full"><label>Email</label><input id="st-email" type="email" placeholder="staff@foodbridge.org"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="addStaffMember()">Add Staff →</button>
+      </div>`);
+  });
+}
+
+async function addStaffMember(){
+  const name=document.getElementById("st-name")?.value?.trim();
+  if(!name){toast("Missing Field","Please enter staff name.","e");return;}
+  try {
+    await api("POST","/api/staff",{name,role:document.getElementById("st-role")?.value,bank_id:parseInt(document.getElementById("st-bank")?.value)||1,shifts:document.getElementById("st-shifts")?.value,email:document.getElementById("st-email")?.value||""});
+    closeModal();toast("Staff Added",`${name} has been added to the team.`,"s");navTo(PAGE);
+  } catch(e){toast("Error",e.message,"e");}
+}
+
+async function submitDonation(){
+  const name=document.getElementById("d-item")?.value?.trim();
+  const expiry=document.getElementById("d-expiry")?.value;
+  const qty=parseFloat(document.getElementById("d-qty")?.value);
+  if(!name){toast("Missing Field","Please enter the food item name.","e");return;}
+  if(!expiry){toast("Missing Field","Please enter the expiry date.","e");return;}
+  if(!qty||qty<=0){toast("Invalid Quantity","Please enter a valid quantity.","e");return;}
+  const btn=document.getElementById("submit-btn");
+  if(btn){btn.disabled=true;btn.innerHTML=`<div class="spinner"></div> Saving...`;}
+  try {
+    await api("POST","/api/donations",{
+      item:name,type:document.getElementById("d-type")?.value,qty,
+      unit:document.getElementById("d-unit")?.value,expiry,
+      bank_id:parseInt(document.getElementById("d-bank")?.value)||1,
+      storage_req:document.getElementById("d-storage")?.value,
+      notes:document.getElementById("d-notes")?.value,
+    });
+    toast("Donation Saved!","Your donation has been registered in the database. Thank you!","s");
+    navTo("mydonations");
+  } catch(e){
+    toast("Error",e.message,"e");
+    if(btn){btn.disabled=false;btn.innerHTML="Submit Donation →";}
+  }
+}
+
+async function deleteItem(id){
+  if(!confirm("Delete this item from the database?")) return;
+  try {
+    await api("DELETE",`/api/donations/${id}`);
+    toast("Deleted","Item removed from database.","w");navTo(PAGE);
+  } catch(e){toast("Error",e.message,"e");}
+}
+
+async function verifyNgo(id,btn){
+  try {
+    await api("POST",`/api/ngos/${id}/verify`);
+    if(btn) btn.style.display="none";
+    toast("NGO Verified","Organisation is now a verified partner.","s");navTo(PAGE);
+  } catch(e){toast("Error",e.message,"e");}
+}
+
+function showProfile(){
+  openModal(`
+    <div class="modal-head"><div class="modal-title">My Profile</div><button class="modal-close" onclick="closeModal()">×</button></div>
+    <div style="padding:20px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+        <div class="d-av" style="width:56px;height:56px;font-size:20px;background:${avColor(USER.name)}">${inits(USER.name)}</div>
+        <div><div style="font-size:18px;font-weight:700">${USER.name}</div><div style="font-size:13px;color:var(--muted)">${USER.role.charAt(0).toUpperCase()+USER.role.slice(1)} · ${USER.email}</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        ${[["Email",USER.email],["Role",USER.role.charAt(0).toUpperCase()+USER.role.slice(1)],["Organisation",USER.org||"—"],["Phone",USER.phone||"—"],["Area",USER.area||"—"],["Account",USER.verified?"✓ Verified":"Pending Verification"]].map(([l,v])=>`<div style="background:var(--bg);border-radius:8px;padding:10px 13px"><div style="font-size:11px;color:var(--muted);margin-bottom:2px;font-weight:600;text-transform:uppercase">${l}</div><div style="font-size:13px;font-weight:500">${v}</div></div>`).join("")}
+      </div>
+    </div>
+    <div class="form-actions"><button class="btn" onclick="closeModal()">Close</button><button class="btn btn-danger" onclick="closeModal();doLogout()">${IC.logout} Sign Out</button></div>`);
+}
+
+function exportCSV(){
+  api("GET","/api/donations").then(rows=>{
+    const h=["ID","Item","Type","Qty","Unit","Donor","Org","Food Bank","Location","Donated On","Expiry","Status"];
+    const csv=[h,...rows.map(d=>[d.id,d.item,d.type,d.qty,d.unit,d.donor_name,d.org||"",d.bank_name,d.location,d.donated_on,d.expiry,d.status].map(x=>`"${x}"`))]
+      .map(r=>r.join(",")).join("\n");
+    const a=document.createElement("a");a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(csv);
+    a.download="foodbridge_inventory.csv";a.click();
+    toast("Exported","Inventory exported as CSV.","s");
+  });
+}
+
+function handleSearch(v){
+  if(!v||v.length<2) return;
+  const q=v.toLowerCase();
+  api("GET","/api/donations").then(rows=>{
+    const res=rows.filter(d=>d.item.toLowerCase().includes(q)||d.donor_name.toLowerCase().includes(q)||d.location.toLowerCase().includes(q));
+    if(!res.length) toast("No Results",`No items match "${v}"`,"w");
+    else toast("Search Results",`Found ${res.length} item(s) matching "${v}". Navigate to Inventory for full list.`,"s");
+  });
+}
+
+async function loadAlertBadge(){
+  try {
+    const items=await api("GET","/api/alerts");
+    const crit=items.filter(i=>daysLeft(i.expiry)<=3).length;
+    const badge=document.getElementById("alert-badge");
+    const dot=document.getElementById("n-dot");
+    if(badge){badge.textContent=crit;badge.style.display=crit>0?"":"none";}
+    if(dot) dot.style.display=crit>0?"":"none";
+  } catch(e){}
+}
+
+let _alertPanelOpen=false;
+async function toggleAlertPanel(){
+  const p=document.getElementById("alert-panel");if(!p) return;
+  if(_alertPanelOpen){p.style.display="none";_alertPanelOpen=false;return;}
+  p.style.display="block"; _alertPanelOpen=true;
+  p.innerHTML=`<div style="padding:13px 15px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center"><div style="font-size:14px;font-weight:600">Expiry Alerts</div><span style="cursor:pointer;color:var(--muted);font-size:18px" onclick="toggleAlertPanel()">×</span></div><div style="padding:20px;text-align:center"><div class="spinner"></div></div>`;
+  try {
+    const items=await api("GET","/api/alerts");
+    const urgent=items.filter(i=>daysLeft(i.expiry)<=3);
+    p.innerHTML=`
+      <div style="padding:12px 15px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:14px;font-weight:600">Expiry Alerts</div>
+        <div style="display:flex;gap:5px;align-items:center"><span class="tag tr">${urgent.length} urgent</span><span style="cursor:pointer;color:var(--muted);font-size:18px;margin-left:4px" onclick="toggleAlertPanel()">×</span></div>
+      </div>
+      ${items.slice(0,5).map(i=>`<div style="padding:11px 15px;border-bottom:1px solid var(--border)">
+        <div style="display:flex;gap:8px">
+          <div style="width:7px;height:7px;border-radius:50%;background:${daysLeft(i.expiry)<=1?"var(--red)":"var(--amber)"};margin-top:5px;flex-shrink:0"></div>
+          <div style="flex:1">
+            <div style="font-size:12px;font-weight:600">${i.emoji} ${i.item.substring(0,28)}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:1px">${daysLeft(i.expiry)<=0?"Expired!":daysLeft(i.expiry)+"d to expiry"} · ${i.location}</div>
+            <div style="margin-top:5px;display:flex;gap:5px">
+              ${expiryTag(i.expiry)}
+              <button class="btn btn-sm" style="font-size:10px;padding:2px 8px" onclick="toggleAlertPanel();openPickupModal(${i.id})">Schedule</button>
+            </div>
+          </div>
+        </div>
+      </div>`).join("")}
+      <div style="padding:9px 15px"><button class="btn btn-full btn-sm" onclick="toggleAlertPanel();navTo('alerts')">View All Alerts →</button></div>`;
+  } catch(e){ p.innerHTML=`<div class="empty">${IC.warn}<p>Could not load alerts</p></div>`; }
+}
+
+// ═══════════════════════════════════════════════════
+//  EXPIRY BACKGROUND CHECKER
+// ═══════════════════════════════════════════════════
+let _checker=null;
+function startExpiryChecker(){
+  if(_checker) clearInterval(_checker);
+  // First check after 5s
+  setTimeout(async()=>{
+    try {
+      const items=await api("GET","/api/alerts");
+      const today0=items.filter(i=>daysLeft(i.expiry)===0&&i.status==="available");
+      if(today0.length>0) toast("⚠️ Expiring Today!",`${today0[0].emoji} ${today0[0].item} expires today — schedule pickup now!`,"e");
+      else if(items.filter(i=>daysLeft(i.expiry)<=1).length>0) {
+        const n=items.filter(i=>daysLeft(i.expiry)<=1).length;
+        toast("Expiry Alert",`${n} item(s) expire within 24 hours. Check Alerts tab.`,"w");
+      }
+    } catch(e){}
+  },5000);
+  _checker=setInterval(async()=>{
+    try { await loadAlertBadge(); } catch(e){}
+  },60000);
+}
+
+// ═══════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════
+render();
+</script>
+</body>
+</html>
